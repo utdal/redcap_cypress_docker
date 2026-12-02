@@ -43,6 +43,11 @@ Do this once on a new computer.
    ```
    You should see the containers listed, an HTTP response, the four PHP extensions, a cron process, and the folder. (Do not add `-t` to these commands; it fails when piping.)
 6. **Set the secure file path in REDCap** to `/var/redcap_files`.
+   - Log in to REDCap at http://localhost:8080 as an administrator and open Control Center.
+   - Open File Upload Settings.
+   - Find Storage Configuration Settings, then Local Server File Storage.
+   - In SET LOCAL FILE STORAGE LOCATION, enter /var/redcap_files/. Blank means the default, /var/www/html/edocs/.
+   - Click Save Changes at the bottom of the page.
 
 ---
 
@@ -59,9 +64,11 @@ Do this once on a new computer.
    **Prefer headless runs for evidence.** They print a plain-text pass/fail summary and save the report and video automatically. In a second Terminal:
    ```bash
    cd ~/Documents/redcap_cypress_docker/redcap_cypress
-   npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser chrome --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+   npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser electron --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
    ```
    Replace the `--spec` path with any feature file or folder. A passing run ends with `All specs passed!`.
+
+   **Use Electron, not Chrome, for headless runs.** With Cypress 15.21.1, Chrome 158 and later can stop with `* is not a valid URL` when it opens a second spec (Cypress issue #35195, fixed in Cypress 16.3.0). The toolkit stays on Cypress 15, so the `--browser electron` option avoids it. Record the browser you used (see Part 4).
 4. Review failures **manually**. A failed automated step is not always a REDCap defect.
 5. Save your evidence (Part 4).
 
@@ -70,13 +77,13 @@ Do this once on a new computer.
 The core RSVC tests are in three tiers (folders `A`, `B` and `C`; roughly 360 feature files in total). To run all of them, from `redcap_cypress/`:
 
 ```bash
-caffeinate -i npx cypress run --browser chrome --spec "redcap_rsvc/Feature Tests/[ABC]/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+caffeinate -i npx cypress run --browser electron --spec "redcap_rsvc/Feature Tests/[ABC]/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
 ```
 
 To run one tier at a time, replace `[ABC]` with `A`, `B` or `C`. For example, tier A only:
 
 ```bash
-caffeinate -i npx cypress run --browser chrome --spec "redcap_rsvc/Feature Tests/A/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+caffeinate -i npx cypress run --browser electron --spec "redcap_rsvc/Feature Tests/A/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
 ```
 
 Notes:
@@ -155,6 +162,7 @@ npx marge cypress/reports/merged-report.json     # HTML goes to ./mochawesome-re
 - [ ] Screenshots and videos
 - [ ] Mochawesome reports
 - [ ] REDCap version tested
+- [ ] Browser used (Electron) and Cypress version (`npx cypress --version`)
 - [ ] Git commit hashes (`redcap_cypress_docker`, `redcap_cypress`, `redcap_rsvc`) and the RSVC tag or branch used
 - [ ] Execution date
 - [ ] Database mode (fresh or persistent)
@@ -193,6 +201,7 @@ External storage services stay off unless you start them as above.
 | `./update.sh: Permission denied` during an update | `update.sh` restarted itself after upstream changed it. Just run `./utd-update.sh` again |
 | `git pull` complains about `copy-redcap-source-to-container.sh` | Only its file mode changed. Run `git checkout -- copy-redcap-source-to-container.sh`, then update again |
 | App container exits right after starting | Run `docker logs redcap_docker-app-1`. If it says cron cannot write `crond.pid`, the last line of `utd/utd-additions.Dockerfile` must use `sudo cron` |
+| Cypress stops with `* is not a valid URL` when it opens a second spec | Known bug with Chrome 158 and Cypress 15.21.1. Use `--browser electron` in headless commands |
 | "No valid REDCap zip found" | Run `./utd-run.sh` in your own Terminal and type your REDCap Community username and password when prompted |
 
 **Keep Vanderbilt's files unmodified.** `redcap_docker/docker-compose.yml`, the Dockerfile, and `run.sh`/`update.sh` should match upstream. All UTD changes live in `utd/`, so updates merge cleanly.

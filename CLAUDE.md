@@ -26,12 +26,12 @@ This repo is a UTD fork of Vanderbilt's `redcap_cypress_docker` with a UTD overl
    Do not add `-t` to `docker exec` when piping.
 4. Run tests headless from `redcap_cypress/`. Baseline (expect `1 passing`):
    ```bash
-   npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser chrome --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+   npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser electron --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
    ```
-   Replace `--spec` with any feature file or folder for other runs.
+   Replace `--spec` with any feature file or folder for other runs. **Use `--browser electron`, not Chrome:** Chrome 158+ with Cypress 15.21.1 stops with `* is not a valid URL` when opening a second spec (Cypress issue #35195, fixed in 16.3.0). The toolkit stays on Cypress 15, so do not upgrade Cypress to work around it.
 5. **Full suite** (all core RSVC tests, tiers A, B and C; long-running, so confirm with the user first and archive old reports/videos before starting). From `redcap_cypress/`:
    ```bash
-   caffeinate -i npx cypress run --browser chrome --spec "redcap_rsvc/Feature Tests/[ABC]/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+   caffeinate -i npx cypress run --browser electron --spec "redcap_rsvc/Feature Tests/[ABC]/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
    ```
    Use `A`, `B` or `C` in place of `[ABC]` to run one tier. `excludeSpecPattern` skips `REDUNDANT` files. Retries are on (`runMode: 1`). This has not been timed on 17.
 6. Report results as text: pass/fail counts, failing spec names, and the first error for each failure. A failed step is not automatically a REDCap defect; flag changed test wording (see Upgrade, step 8) separately.
@@ -51,6 +51,7 @@ This repo is a UTD fork of Vanderbilt's `redcap_cypress_docker` with a UTD overl
 
 - `./update.sh: Permission denied` after an update: the script restarted itself. Re-run `./utd-update.sh`.
 - App container exits at start with a `crond.pid` permission error: the last line of `utd/utd-additions.Dockerfile` must be `sudo cron && /docker-entrypoint.sh`.
+- Chrome 158+ with Cypress 15.21.1 fails on the second spec with `* is not a valid URL`. Use `--browser electron` for headless runs. `run.sh` hard-codes Chrome for the interactive window.
 - Interactive Cypress window can crash its Chrome tab, and the Configuration Check may then report `redcap_config` missing. Use headless runs.
 - `utd-run.sh` on a fresh clone first clones the Vanderbilt repos (needs GitHub SSH), then installs the overlay, then runs `run.sh`.
 - Ports 8080, 3400, 1025 and 8025 are shared. Two copies of the environment cannot run at once.
@@ -58,7 +59,7 @@ This repo is a UTD fork of Vanderbilt's `redcap_cypress_docker` with a UTD overl
 
 ## Evidence to record for each validation run
 
-REDCap version tested; git commit hashes (`redcap_cypress_docker`, `redcap_cypress`, `redcap_rsvc`) and the RSVC tag or branch; execution date; database mode (fresh or persistent); locations of reports, videos and screenshots under `redcap_cypress/cypress/`. Manual review notes come from the user.
+REDCap version tested; browser used (Electron) and `npx cypress --version`; git commit hashes (`redcap_cypress_docker`, `redcap_cypress`, `redcap_rsvc`) and the RSVC tag or branch; execution date; database mode (fresh or persistent); locations of reports, videos and screenshots under `redcap_cypress/cypress/`. Manual review notes come from the user.
 
 ## Starter prompts the user can give
 
