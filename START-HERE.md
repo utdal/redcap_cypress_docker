@@ -43,6 +43,11 @@ Do this once on a new computer.
    ```
    You should see the containers listed, an HTTP response, the four PHP extensions, a cron process, and the folder. (Do not add `-t` to these commands; it fails when piping.)
 6. **Set the secure file path in REDCap** to `/var/redcap_files`.
+   - Log in to REDCap at http://localhost:8080 as an administrator and open Control Center.
+   - Open File Upload Settings.
+   - Find Storage Configuration Settings, then Local Server File Storage.
+   - In SET LOCAL FILE STORAGE LOCATION, enter /var/redcap_files/. Blank means the default, /var/www/html/edocs/.
+   - Click Save Changes at the bottom of the page.
 
 ---
 
